@@ -29,9 +29,7 @@ const Header = () => {
               width={50}
               height={50}
               alt="profile_icon"
-              src="/default_icon.png"
-              className="rounded-full"
-              priority
+              src={"/default_icon.png"}
             />
           </Link>
         </div>
