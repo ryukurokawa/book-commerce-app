@@ -4,7 +4,7 @@ import Image from "next/image";
 import React, { memo, useState } from "react";
 import { BookType } from "../types/types";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { signIn, useSession } from "next-auth/react";
 
 type BookProps = {
   book: BookType;
@@ -15,48 +15,35 @@ type BookProps = {
 const Book = memo(({ book, user, isPurchased }: BookProps) => {
   const [showModal, setShowModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const { data: session } = useSession();
 
   const startCheckout = async () => {
     try {
       setIsLoading(true);
-      setError(null);
-
-      if (!book?.id || !book?.title || typeof book?.price === 'undefined') {
-        throw new Error("商品情報が不完全です");
-      }
-
-      const requestData = {
-        bookId: book.id,
-        title: book.title,
-        price: book.price,
-        userId: user?.id || null,
-      };
-
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(requestData),
+        body: JSON.stringify({
+          id: book.id,
+          title: book.title,
+          price: book.price,
+          userId: user?.id,
+        }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `Request failed with status ${response.status}`);
+      const responseData = await response.json();
+
+      if (responseData.checkout_url) {
+        window.location.href = responseData.checkout_url;
+      } else {
+        throw new Error("Failed to get checkout URL");
       }
-
-      const data = await response.json();
-
-      if (!data.checkout_url) {
-        throw new Error("決済URLの取得に失敗しました");
-      }
-
-      window.location.href = data.checkout_url;
     } catch (err) {
       console.error("Checkout error:", err);
-      alert(err instanceof Error ? err.message : "決済の準備中にエラーが発生しました");
+      alert("決済の準備中にエラーが発生しました");
     } finally {
       setIsLoading(false);
     }
@@ -65,20 +52,22 @@ const Book = memo(({ book, user, isPurchased }: BookProps) => {
   const handlePurchaseClick = () => {
     if (!isPurchased) {
       setShowModal(true);
+    } else {
+      alert("この本は購入済みです");
     }
   };
 
-  const handlePurchaseConfirm = () => {
-    if (!user) {
+  const handlePurchaseConfirm = async () => {
+    if (!session) {
       setShowModal(false);
-      router.push("/login");
+      await signIn("github");
       return;
     }
     startCheckout();
   };
 
   return (
-    <div className="relative flex flex-col items-center m-4">
+    <div className="flex flex-col items-center m-4">
       <div
         onClick={handlePurchaseClick}
         className="cursor-pointer shadow-2xl duration-300 hover:translate-y-1 hover:shadow-none"
@@ -87,7 +76,7 @@ const Book = memo(({ book, user, isPurchased }: BookProps) => {
           <Image
             priority
             src={book.thumbnail.url}
-            alt={book.title || "本の表紙画像"}
+            alt={book.title || "本の表紙"}
             fill
             sizes="450px"
             className="rounded-t-md object-cover"
@@ -96,14 +85,6 @@ const Book = memo(({ book, user, isPurchased }: BookProps) => {
         <div className="px-4 py-4 bg-slate-100 rounded-b-md">
           <h2 className="text-lg font-semibold">{book.title}</h2>
           <p className="mt-2 text-md text-slate-700">値段：{book.price}円</p>
-          {isPurchased && (
-            <Link
-              href={`/book/${book.id}`}
-              className="mt-2 inline-block bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-            >
-              詳細を見る
-            </Link>
-          )}
         </div>
       </div>
 

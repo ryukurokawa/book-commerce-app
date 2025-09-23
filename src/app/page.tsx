@@ -1,40 +1,29 @@
-import Book from "./components/Book"
-import { getAllBooks } from "./lib/microcms/client";
+import Book from "./components/Book";
 import { BookType } from "./types/types";
+import { getAllBooks } from "./lib/microcms/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./lib/next-auth/options";
 
 export default async function Home() {
-  try {
-    const response = await getAllBooks();
-    const session = await getServerSession(authOptions);
+  const session = await getServerSession(authOptions);
+  const user = session?.user;
+  const { contents } = await getAllBooks();
 
-    console.log("Books data from MicroCMS:", response);
-
-    return (
-      <main className="flex flex-wrap justify-center items-center md:mt-32 mt-20">
+  return (
+    <>
+      <main className="flex flex-wrap justify-center items-center md:mt-20 mt-20">
         <h2 className="text-center w-full font-bold text-3xl mb-2">
           Book Commerce
         </h2>
-        {response.contents?.map((book: BookType) => (
+        {contents.map((book: BookType) => (
           <Book
             key={book.id}
             book={book}
-            user={session?.user || null}
+            user={user || null}
             isPurchased={false}
           />
         ))}
       </main>
-    );
-  } catch (error) {
-    console.error("Error in Home component:", error);
-    return (
-      <div className="text-center py-10">
-        <p className="text-red-500">データの取得に失敗しました。</p>
-        <p className="text-sm text-gray-500 mt-2">
-          {error instanceof Error ? error.message : "Unknown error"}
-        </p>
-      </div>
-    );
-  }
+    </>
+  );
 }

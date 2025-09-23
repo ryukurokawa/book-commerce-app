@@ -13,7 +13,7 @@ const Header = () => {
         <Link href={"/"} className="text-xl font-bold">
           Book Commerce
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-4">
           <Link
             href="/"
             className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
@@ -30,16 +30,22 @@ const Header = () => {
             </Link>
           ) : (
             <>
+              <Link
+                href="/profile"
+                className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
+              >
+                プロフィール
+              </Link>
               <button
                 onClick={() => signOut()}
                 className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium"
               >
                 ログアウト
               </button>
-              <Link href={`/profile`}>
+              <Link href="/profile">
                 <Image
-                  width={50}
-                  height={50}
+                  width={40}
+                  height={40}
                   alt="profile_icon"
                   src={session.user?.image || "/default_icon.png"}
                   className="rounded-full"
