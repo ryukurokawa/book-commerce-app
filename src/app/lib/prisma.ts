@@ -1,15 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 
-let prisma: PrismaClient;
-
-const globalForPrisma = global as unknown as {
-  prisma: PrismaClient | undefined;
+declare global {
+  var prisma: PrismaClient | undefined;
 }
 
-if (!globalForPrisma.prisma) {
-  globalForPrisma.prisma = new PrismaClient();
-}
+const prisma = global.prisma || new PrismaClient();
 
-prisma = globalForPrisma.prisma;
+if (process.env.NODE_ENV !== "production") {
+  global.prisma = prisma;
+}
 
 export default prisma;

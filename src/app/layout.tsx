@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
-import { NextAuthProvider } from "./lib/next-auth/provider";
-import { Suspense } from "react";
-import Loading from "./loading";
+import { NextAuthProvider } from "./providers";
 
 const notoSansJP = Noto_Sans_JP({ weight: "400", subsets: ["latin"] });
 
@@ -23,10 +21,7 @@ export default function RootLayout({
       <body className={notoSansJP.className}>
         <NextAuthProvider>
           <Header />
-          <Suspense fallback={<Loading />}>
-            {children}
-            {/* <CreateBookButton /> */}
-          </Suspense>
+          {children}
         </NextAuthProvider>
       </body>
     </html>
